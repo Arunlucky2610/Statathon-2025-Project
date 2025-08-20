@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mana-Survey 🇮🇳 - Government Survey Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .fade-in {
+            animation: fadeIn 2s ease-in;
+        }
+        
+        .slide-up {
+            animation: slideUp 1.5s ease-out;
+        }
+        
+        .flag-wave {
+            animation: wave 3s ease-in-out infinite;
+        }
+        
+        .map-pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes wave {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .indian-flag {
+            background: linear-gradient(to bottom, #FF9933 33.33%, #FFFFFF 33.33%, #FFFFFF 66.66%, #138808 66.66%);
+            position: relative;
+        }
+        
+        .indian-flag::after {
+            content: "☸";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #000080;
+            font-size: 2rem;
+            animation: spin 4s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <div class="min-h-screen flex items-center justify-center p-4">
+        <div class="max-w-4xl w-full">
+            <!-- Hero Section -->
+            <div class="text-center fade-in">
+                <!-- Indian Flag Animation -->
+                <div class="mx-auto w-32 h-20 indian-flag rounded-lg shadow-lg mb-8 flag-wave"></div>
+                
+                <!-- Main Title -->
+                <h1 class="text-6xl font-bold text-white mb-4 slide-up">
+                    Mana-Survey 🇮🇳
+                </h1>
+                <p class="text-xl text-gray-200 mb-8 slide-up" style="animation-delay: 0.3s;">
+                    Your Voice, Our Nation's Future
+                </p>
+                <p class="text-lg text-gray-300 mb-12 slide-up" style="animation-delay: 0.6s;">
+                    Join millions of Indians in shaping government policies through your valuable feedback
+                </p>
+            </div>
+            
+            <!-- Login Options -->
+            <div class="grid md:grid-cols-2 gap-8 mt-12">
+                <!-- Citizen Login Card -->
+                <div class="bg-white rounded-2xl shadow-xl p-8 card-hover slide-up" style="animation-delay: 0.9s;">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-users text-blue-600 text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">Indian Citizens</h3>
+                        <p class="text-gray-600 mb-6">
+                            Share your opinion and help improve government services
+                        </p>
+                        <button onclick="showCitizenLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300">
+                            <i class="fas fa-mobile-alt mr-2"></i>
+                            Login with Mobile
+                        </button>
+                        <p class="text-sm text-gray-500 mt-3">
+                            Login via OTP verification
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Government Officer Login Card -->
+                <div class="bg-white rounded-2xl shadow-xl p-8 card-hover slide-up" style="animation-delay: 1.2s;">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-shield-alt text-green-600 text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">Government Officers</h3>
+                        <p class="text-gray-600 mb-6">
+                            Access analytics and insights from citizen responses
+                        </p>
+                        <button onclick="showGovernmentLogin()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300">
+                            <i class="fas fa-id-card mr-2"></i>
+                            Official Login
+                        </button>
+                        <p class="text-sm text-gray-500 mt-3">
+                            Secure access with credentials
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Features Section -->
+            <div class="mt-16 text-center slide-up" style="animation-delay: 1.5s;">
+                <h2 class="text-3xl font-bold text-white mb-8">Why Mana-Survey?</h2>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="bg-white bg-opacity-20 backdrop-blur-lg rounded-xl p-6">
+                        <i class="fas fa-lock text-white text-3xl mb-4"></i>
+                        <h3 class="text-xl font-bold text-white mb-2">Secure & Safe</h3>
+                        <p class="text-gray-200">Your data is encrypted and protected</p>
+                    </div>
+                    <div class="bg-white bg-opacity-20 backdrop-blur-lg rounded-xl p-6">
+                        <i class="fas fa-chart-bar text-white text-3xl mb-4"></i>
+                        <h3 class="text-xl font-bold text-white mb-2">Real Insights</h3>
+                        <p class="text-gray-200">Data-driven policy decisions</p>
+                    </div>
+                    <div class="bg-white bg-opacity-20 backdrop-blur-lg rounded-xl p-6">
+                        <i class="fas fa-heart text-white text-3xl mb-4"></i>
+                        <h3 class="text-xl font-bold text-white mb-2">For the People</h3>
+                        <p class="text-gray-200">By the people, for the people</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Citizen Login Modal -->
+    <div id="citizenModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full">
+            <div class="text-center">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">Citizen Login</h3>
+                <div id="loginStep">
+                    <form id="mobileForm">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">
+                                Mobile Number
+                            </label>
+                            <input type="tel" id="mobileNumber" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="+91 XXXXX XXXXX" required>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300">
+                            Send OTP
+                        </button>
+                    </form>
+                </div>
+                <div id="otpStep" class="hidden">
+                    <form id="otpForm">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">
+                                Enter OTP
+                            </label>
+                            <input type="text" id="otpCode" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="XXXXXX" maxlength="6" required>
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300">
+                            Verify OTP
+                        </button>
+                    </form>
+                </div>
+                <button onclick="closeCitizenModal()" class="mt-4 text-gray-500 hover:text-gray-700">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Government Login Modal -->
+    <div id="governmentModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full">
+            <div class="text-center">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">Government Officer Login</h3>
+                <form id="governmentForm">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">
+                            Government ID
+                        </label>
+                        <input type="text" id="governmentId" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500" placeholder="GOV123456" required>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">
+                            Password
+                        </label>
+                        <input type="password" id="governmentPassword" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500" required>
+                    </div>
+                    <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300">
+                        Login
+                    </button>
+                </form>
+                <button onclick="closeGovernmentModal()" class="mt-4 text-gray-500 hover:text-gray-700">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Modal functions
+        function showCitizenLogin() {
+            document.getElementById('citizenModal').classList.remove('hidden');
+        }
+        
+        function closeCitizenModal() {
+            document.getElementById('citizenModal').classList.add('hidden');
+            document.getElementById('loginStep').classList.remove('hidden');
+            document.getElementById('otpStep').classList.add('hidden');
+        }
+        
+        function showGovernmentLogin() {
+            document.getElementById('governmentModal').classList.remove('hidden');
+        }
+        
+        function closeGovernmentModal() {
+            document.getElementById('governmentModal').classList.add('hidden');
+        }
+        
+        // API Functions
+        async function sendOTP(mobileNumber) {
+            try {
+                const response = await fetch('/api/auth/send-otp/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ mobile_number: mobileNumber })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('loginStep').classList.add('hidden');
+                    document.getElementById('otpStep').classList.remove('hidden');
+                    alert('OTP sent successfully! Check your phone.');
+                } else {
+                    alert(data.error || 'Failed to send OTP');
+                }
+            } catch (error) {
+                alert('Network error. Please try again.');
+            }
+        }
+        
+        async function verifyOTP(mobileNumber, otpCode) {
+            try {
+                const response = await fetch('/api/auth/verify-otp/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ 
+                        mobile_number: mobileNumber, 
+                        otp_code: otpCode 
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert('Login successful!');
+                    window.location.href = '/surveys/take/';
+                } else {
+                    alert(data.error || 'Invalid OTP');
+                }
+            } catch (error) {
+                alert('Network error. Please try again.');
+            }
+        }
+        
+        async function governmentLogin(governmentId, password) {
+            try {
+                const response = await fetch('/api/auth/login/government/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ 
+                        government_id: governmentId, 
+                        password: password 
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert('Login successful!');
+                    window.location.href = '/api/dashboard/';
+                } else {
+                    alert(data.error || 'Invalid credentials');
+                }
+            } catch (error) {
+                alert('Network error. Please try again.');
+            }
+        }
+        
+        // Form event listeners
+        document.getElementById('mobileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const mobileNumber = document.getElementById('mobileNumber').value;
+            if (mobileNumber) {
+                sendOTP(mobileNumber);
+            }
+        });
+        
+        document.getElementById('otpForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const mobileNumber = document.getElementById('mobileNumber').value;
+            const otpCode = document.getElementById('otpCode').value;
+            if (mobileNumber && otpCode) {
+                verifyOTP(mobileNumber, otpCode);
+            }
+        });
+        
+        document.getElementById('governmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const governmentId = document.getElementById('governmentId').value;
+            const password = document.getElementById('governmentPassword').value;
+            if (governmentId && password) {
+                governmentLogin(governmentId, password);
+            }
+        });
+        
+        // CSRF token function
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        // Close modals when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target === document.getElementById('citizenModal')) {
+                closeCitizenModal();
+            }
+            if (e.target === document.getElementById('governmentModal')) {
+                closeGovernmentModal();
+            }
+        });
+    </script>
+</body>
+</html>

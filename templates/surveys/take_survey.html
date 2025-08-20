@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Take Survey - Mana-Survey 🇮🇳</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+        
+        .question-card {
+            animation: slideInRight 0.5s ease-out;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .rating-star {
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+        
+        .rating-star:hover {
+            transform: scale(1.1);
+        }
+        
+        .choice-option {
+            transition: all 0.2s ease;
+        }
+        
+        .choice-option:hover {
+            transform: translateX(5px);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Header -->
+    <nav class="gradient-bg text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center">
+                <h1 class="text-2xl font-bold">Mana-Survey 🇮🇳</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span>Welcome, {{ user.first_name }}!</span>
+                <a href="/api/auth/logout/" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg transition duration-300">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- Progress Bar -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-gray-800">Survey Progress</h2>
+                <span id="progressText" class="text-gray-600">0 / {{ surveys.count }} completed</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-3">
+                <div id="progressBar" class="progress-bar bg-blue-600 h-3 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+        
+        <!-- Survey Questions -->
+        <div id="surveyContainer">
+            {% for survey in surveys %}
+            <div class="survey-question {% if not forloop.first %}hidden{% endif %}" data-survey-id="{{ survey.id }}" data-question-type="{{ survey.question_type }}">
+                <div class="bg-white rounded-lg shadow-md p-8 question-card">
+                    <div class="mb-6">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">
+                            Question {{ forloop.counter }} of {{ surveys.count }}
+                        </h3>
+                        <h4 class="text-xl text-gray-700 mb-2">{{ survey.title }}</h4>
+                        <p class="text-gray-600">{{ survey.description }}</p>
+                    </div>
+                    
+                    {% if survey.question_type == 'text' %}
+                    <!-- Text Input -->
+                    <div class="mb-6">
+                        <textarea 
+                            class="w-full p-4 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 h-32 resize-none" 
+                            placeholder="Type your response here..."
+                            data-response-field="text"></textarea>
+                    </div>
+                    
+                    {% elif survey.question_type == 'choice' %}
+                    <!-- Multiple Choice -->
+                    <div class="mb-6 space-y-3">
+                        {% for choice in survey.choices %}
+                        <label class="choice-option flex items-center p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50">
+                            <input type="radio" name="choice" value="{{ choice }}" class="mr-4" data-response-field="choice">
+                            <span class="text-gray-700">{{ choice }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    
+                    {% elif survey.question_type == 'rating' %}
+                    <!-- Rating Scale -->
+                    <div class="mb-6">
+                        <div class="text-center">
+                            <p class="text-gray-600 mb-4">Rate from 1 (Poor) to 5 (Excellent)</p>
+                            <div class="flex justify-center space-x-2" data-response-field="rating">
+                                {% for i in "12345" %}
+                                <button type="button" class="rating-star text-4xl text-gray-300 hover:text-yellow-400" data-rating="{{ i }}">
+                                    <i class="fas fa-star"></i>
+                                </button>
+                                {% endfor %}
+                            </div>
+                            <div class="mt-4">
+                                <span id="ratingText" class="text-gray-600">Click a star to rate</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% elif survey.question_type == 'boolean' %}
+                    <!-- Yes/No -->
+                    <div class="mb-6 space-y-3">
+                        <label class="choice-option flex items-center p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50">
+                            <input type="radio" name="boolean" value="true" class="mr-4" data-response-field="boolean">
+                            <span class="text-gray-700">Yes</span>
+                        </label>
+                        <label class="choice-option flex items-center p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50">
+                            <input type="radio" name="boolean" value="false" class="mr-4" data-response-field="boolean">
+                            <span class="text-gray-700">No</span>
+                        </label>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Navigation Buttons -->
+                    <div class="flex justify-between">
+                        <button type="button" id="prevBtn" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg transition duration-300 {% if forloop.first %}hidden{% endif %}">
+                            <i class="fas fa-arrow-left mr-2"></i>Previous
+                        </button>
+                        <div class="flex space-x-4">
+                            <button type="button" class="skip-btn bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-lg transition duration-300">
+                                Skip Question
+                            </button>
+                            <button type="button" class="submit-btn bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition duration-300">
+                                {% if forloop.last %}Submit Survey{% else %}Next Question{% endif %}
+                                <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Completion Message (Hidden initially) -->
+        <div id="completionMessage" class="hidden bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg">
+            <div class="text-center">
+                <i class="fas fa-check-circle text-4xl mb-4"></i>
+                <h3 class="text-2xl font-bold mb-2">Thank you for participating!</h3>
+                <p class="text-lg">Your responses have been recorded and will help improve government services.</p>
+                <a href="/surveys/results/" class="mt-4 inline-block bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition duration-300">
+                    View Your Responses
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentQuestionIndex = 0;
+        const questions = document.querySelectorAll('.survey-question');
+        const totalQuestions = questions.length;
+        let responses = {};
+        
+        // Initialize survey
+        function initializeSurvey() {
+            updateProgress();
+            setupEventListeners();
+        }
+        
+        // Update progress bar
+        function updateProgress() {
+            const completedCount = Object.keys(responses).length;
+            const percentage = (completedCount / totalQuestions) * 100;
+            
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = `${completedCount} / ${totalQuestions} completed`;
+        }
+        
+        // Show specific question
+        function showQuestion(index) {
+            questions.forEach((q, i) => {
+                q.classList.toggle('hidden', i !== index);
+            });
+            
+            // Update previous button visibility
+            const prevBtn = document.getElementById('prevBtn');
+            if (prevBtn) {
+                prevBtn.classList.toggle('hidden', index === 0);
+            }
+        }
+        
+        // Get current response value
+        function getCurrentResponse() {
+            const currentQuestion = questions[currentQuestionIndex];
+            const questionType = currentQuestion.dataset.questionType;
+            const surveyId = currentQuestion.dataset.surveyId;
+            
+            let response = null;
+            
+            switch (questionType) {
+                case 'text':
+                    const textarea = currentQuestion.querySelector('[data-response-field="text"]');
+                    response = textarea.value.trim();
+                    break;
+                    
+                case 'choice':
+                    const selectedChoice = currentQuestion.querySelector('[data-response-field="choice"]:checked');
+                    response = selectedChoice ? selectedChoice.value : null;
+                    break;
+                    
+                case 'rating':
+                    const ratingContainer = currentQuestion.querySelector('[data-response-field="rating"]');
+                    const selectedRating = ratingContainer.querySelector('.text-yellow-400');
+                    response = selectedRating ? selectedRating.dataset.rating : null;
+                    break;
+                    
+                case 'boolean':
+                    const selectedBoolean = currentQuestion.querySelector('[data-response-field="boolean"]:checked');
+                    response = selectedBoolean ? (selectedBoolean.value === 'true') : null;
+                    break;
+            }
+            
+            return { surveyId: surveyId, questionType: questionType, response: response };
+        }
+        
+        // Submit response to server
+        async function submitResponse(responseData) {
+            try {
+                const payload = {
+                    survey_id: responseData.surveyId
+                };
+                
+                // Add response based on type
+                switch (responseData.questionType) {
+                    case 'text':
+                        payload.response_text = responseData.response;
+                        break;
+                    case 'choice':
+                        payload.response_choice = responseData.response;
+                        break;
+                    case 'rating':
+                        payload.response_rating = parseInt(responseData.response);
+                        break;
+                    case 'boolean':
+                        payload.response_boolean = responseData.response;
+                        break;
+                }
+                
+                const response = await fetch('/api/surveys/submit/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (response.ok) {
+                    responses[responseData.surveyId] = responseData.response;
+                    updateProgress();
+                    return true;
+                } else {
+                    const data = await response.json();
+                    alert(data.error || 'Failed to submit response');
+                    return false;
+                }
+            } catch (error) {
+                alert('Network error. Please try again.');
+                return false;
+            }
+        }
+        
+        // Move to next question
+        async function nextQuestion() {
+            const responseData = getCurrentResponse();
+            
+            if (responseData.response === null || responseData.response === '') {
+                alert('Please provide a response before continuing.');
+                return;
+            }
+            
+            const success = await submitResponse(responseData);
+            if (!success) return;
+            
+            if (currentQuestionIndex < totalQuestions - 1) {
+                currentQuestionIndex++;
+                showQuestion(currentQuestionIndex);
+            } else {
+                // Survey completed
+                completeSurvey();
+            }
+        }
+        
+        // Move to previous question
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion(currentQuestionIndex);
+            }
+        }
+        
+        // Skip current question
+        function skipQuestion() {
+            if (currentQuestionIndex < totalQuestions - 1) {
+                currentQuestionIndex++;
+                showQuestion(currentQuestionIndex);
+            } else {
+                completeSurvey();
+            }
+        }
+        
+        // Complete survey
+        function completeSurvey() {
+            document.getElementById('surveyContainer').classList.add('hidden');
+            document.getElementById('completionMessage').classList.remove('hidden');
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Submit/Next buttons
+            document.querySelectorAll('.submit-btn').forEach(btn => {
+                btn.addEventListener('click', nextQuestion);
+            });
+            
+            // Previous button
+            const prevBtn = document.getElementById('prevBtn');
+            if (prevBtn) {
+                prevBtn.addEventListener('click', previousQuestion);
+            }
+            
+            // Skip buttons
+            document.querySelectorAll('.skip-btn').forEach(btn => {
+                btn.addEventListener('click', skipQuestion);
+            });
+            
+            // Rating stars
+            document.querySelectorAll('[data-response-field="rating"]').forEach(container => {
+                const stars = container.querySelectorAll('.rating-star');
+                stars.forEach((star, index) => {
+                    star.addEventListener('click', () => {
+                        // Reset all stars
+                        stars.forEach(s => s.classList.remove('text-yellow-400'));
+                        
+                        // Highlight selected stars
+                        for (let i = 0; i <= index; i++) {
+                            stars[i].classList.add('text-yellow-400');
+                        }
+                        
+                        // Update rating text
+                        const ratingText = document.getElementById('ratingText');
+                        if (ratingText) {
+                            const ratings = ['Poor', 'Fair', 'Good', 'Very Good', 'Excellent'];
+                            ratingText.textContent = ratings[index];
+                        }
+                    });
+                });
+            });
+        }
+        
+        // CSRF token function
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initializeSurvey);
+    </script>
+</body>
+</html>

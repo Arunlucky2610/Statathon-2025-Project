@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Government Dashboard - Mana-Survey 🇮🇳</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .stat-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 400px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Header -->
+    <nav class="gradient-bg text-white p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center">
+                <h1 class="text-3xl font-bold">Mana-Survey 🇮🇳</h1>
+                <span class="ml-4 text-lg opacity-80">Government Dashboard</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span>Welcome, {{ user.first_name }} {{ user.last_name }}</span>
+                <a href="/api/auth/logout/" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg transition duration-300">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Dashboard -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="stat-card bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-users text-blue-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-gray-600 text-sm">Total Citizens</p>
+                        <p class="text-2xl font-bold text-gray-800" id="totalCitizens">{{ total_citizens }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-comments text-green-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-gray-600 text-sm">Total Responses</p>
+                        <p class="text-2xl font-bold text-gray-800" id="totalResponses">{{ total_responses }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-poll text-yellow-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-gray-600 text-sm">Active Surveys</p>
+                        <p class="text-2xl font-bold text-gray-800" id="activeSurveys">{{ active_surveys }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-gray-600 text-sm">Pending Alerts</p>
+                        <p class="text-2xl font-bold text-gray-800" id="pendingAlerts">{{ pending_alerts }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- State-wise Distribution -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gray-800">State-wise Distribution</h3>
+                    <button onclick="refreshStateChart()" class="text-blue-600 hover:text-blue-800">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="stateChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Urban vs Rural -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gray-800">Urban vs Rural</h3>
+                    <button onclick="refreshAreaChart()" class="text-blue-600 hover:text-blue-800">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="areaChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Age Group Distribution -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gray-800">Age Group Distribution</h3>
+                    <button onclick="refreshAgeChart()" class="text-blue-600 hover:text-blue-800">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="ageChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Gender Distribution -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gray-800">Gender Distribution</h3>
+                    <button onclick="refreshGenderChart()" class="text-blue-600 hover:text-blue-800">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="genderChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Activity & Controls -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Recent Activity -->
+            <div class="lg:col-span-2 bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Recent Activity</h3>
+                <div id="recentActivity" class="space-y-3">
+                    <div class="flex justify-center">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Quick Actions</h3>
+                <div class="space-y-3">
+                    <button onclick="exportData('csv')" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-lg transition duration-300">
+                        <i class="fas fa-download mr-2"></i>Export CSV
+                    </button>
+                    <button onclick="exportData('pdf')" class="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg transition duration-300">
+                        <i class="fas fa-file-pdf mr-2"></i>Export PDF
+                    </button>
+                    <button onclick="refreshAllData()" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white py-3 px-4 rounded-lg transition duration-300">
+                        <i class="fas fa-sync-alt mr-2"></i>Refresh Data
+                    </button>
+                    <button onclick="viewAlerts()" class="w-full bg-red-600 hover:bg-red-700 text-white py-3 px-4 rounded-lg transition duration-300">
+                        <i class="fas fa-bell mr-2"></i>View Alerts
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Alerts Modal -->
+    <div id="alertsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-4xl w-full max-h-96 overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">System Alerts</h3>
+                <button onclick="closeAlertsModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div id="alertsList">
+                <div class="flex justify-center">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let charts = {};
+        
+        // Initialize dashboard
+        function initializeDashboard() {
+            loadAnalyticsData();
+            loadRecentActivity();
+            
+            // Auto-refresh every 5 minutes
+            setInterval(() => {
+                refreshAllData();
+            }, 300000);
+        }
+        
+        // Load analytics data
+        async function loadAnalyticsData() {
+            try {
+                const response = await fetch('/api/dashboard/analytics/', {
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    updateCharts(data);
+                    updateStats(data.overview);
+                }
+            } catch (error) {
+                console.error('Failed to load analytics data:', error);
+            }
+        }
+        
+        // Update statistics
+        function updateStats(overview) {
+            document.getElementById('totalCitizens').textContent = overview.total_citizens;
+            document.getElementById('totalResponses').textContent = overview.total_responses;
+            document.getElementById('activeSurveys').textContent = overview.active_surveys;
+        }
+        
+        // Update charts
+        function updateCharts(data) {
+            // State-wise chart
+            const stateCtx = document.getElementById('stateChart').getContext('2d');
+            if (charts.stateChart) charts.stateChart.destroy();
+            
+            charts.stateChart = new Chart(stateCtx, {
+                type: 'bar',
+                data: {
+                    labels: data.state_wise.slice(0, 10).map(item => item.state),
+                    datasets: [{
+                        label: 'Citizens',
+                        data: data.state_wise.slice(0, 10).map(item => item.count),
+                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+            
+            // Area type chart
+            const areaCtx = document.getElementById('areaChart').getContext('2d');
+            if (charts.areaChart) charts.areaChart.destroy();
+            
+            charts.areaChart = new Chart(areaCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: data.area_type.map(item => item.area_type.charAt(0).toUpperCase() + item.area_type.slice(1)),
+                    datasets: [{
+                        data: data.area_type.map(item => item.count),
+                        backgroundColor: ['#FF6384', '#36A2EB'],
+                        hoverBackgroundColor: ['#FF6384', '#36A2EB']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+            
+            // Age group chart
+            const ageCtx = document.getElementById('ageChart').getContext('2d');
+            if (charts.ageChart) charts.ageChart.destroy();
+            
+            charts.ageChart = new Chart(ageCtx, {
+                type: 'line',
+                data: {
+                    labels: data.age_groups.map(item => item.age_group),
+                    datasets: [{
+                        label: 'Citizens',
+                        data: data.age_groups.map(item => item.count),
+                        borderColor: 'rgb(75, 192, 192)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+            
+            // Gender chart
+            const genderCtx = document.getElementById('genderChart').getContext('2d');
+            if (charts.genderChart) charts.genderChart.destroy();
+            
+            charts.genderChart = new Chart(genderCtx, {
+                type: 'pie',
+                data: {
+                    labels: data.gender_distribution.map(item => item.gender.charAt(0).toUpperCase() + item.gender.slice(1)),
+                    datasets: [{
+                        data: data.gender_distribution.map(item => item.count),
+                        backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56'],
+                        hoverBackgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+        
+        // Load recent activity
+        async function loadRecentActivity() {
+            try {
+                const response = await fetch('/api/dashboard/realtime-stats/', {
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    displayRecentActivity(data);
+                }
+            } catch (error) {
+                console.error('Failed to load recent activity:', error);
+            }
+        }
+        
+        // Display recent activity
+        function displayRecentActivity(data) {
+            const activityContainer = document.getElementById('recentActivity');
+            activityContainer.innerHTML = `
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-semibold">New Registrations (Last Hour)</span>
+                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-sm">${data.new_registrations_last_hour}</span>
+                    </div>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-semibold">New Responses (Last Hour)</span>
+                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-sm">${data.new_responses_last_hour}</span>
+                    </div>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-semibold">Active Sessions</span>
+                        <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-sm">${data.active_sessions}</span>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Export data
+        function exportData(format) {
+            if (format === 'csv') {
+                window.location.href = '/api/dashboard/export/csv/';
+            } else if (format === 'pdf') {
+                alert('PDF export will be available soon!');
+            }
+        }
+        
+        // Refresh functions
+        function refreshAllData() {
+            loadAnalyticsData();
+            loadRecentActivity();
+        }
+        
+        function refreshStateChart() {
+            loadAnalyticsData();
+        }
+        
+        function refreshAreaChart() {
+            loadAnalyticsData();
+        }
+        
+        function refreshAgeChart() {
+            loadAnalyticsData();
+        }
+        
+        function refreshGenderChart() {
+            loadAnalyticsData();
+        }
+        
+        // View alerts
+        async function viewAlerts() {
+            document.getElementById('alertsModal').classList.remove('hidden');
+            
+            try {
+                const response = await fetch('/api/dashboard/alerts/', {
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    displayAlerts(data.alerts);
+                }
+            } catch (error) {
+                console.error('Failed to load alerts:', error);
+            }
+        }
+        
+        // Display alerts
+        function displayAlerts(alerts) {
+            const alertsList = document.getElementById('alertsList');
+            
+            if (alerts.length === 0) {
+                alertsList.innerHTML = '<p class="text-gray-600 text-center">No alerts found.</p>';
+                return;
+            }
+            
+            alertsList.innerHTML = alerts.map(alert => `
+                <div class="border-l-4 ${alert.priority === 'high' ? 'border-red-500' : alert.priority === 'medium' ? 'border-yellow-500' : 'border-blue-500'} bg-gray-50 p-4 mb-4">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-semibold text-gray-800">${alert.title}</h4>
+                            <p class="text-gray-600 text-sm">${alert.description}</p>
+                            <p class="text-xs text-gray-500 mt-2">
+                                ${new Date(alert.created_at).toLocaleDateString()} - 
+                                Priority: ${alert.priority.charAt(0).toUpperCase() + alert.priority.slice(1)}
+                            </p>
+                        </div>
+                        ${!alert.is_resolved ? `
+                            <button onclick="resolveAlert(${alert.id})" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm">
+                                Resolve
+                            </button>
+                        ` : '<span class="text-green-600 text-sm">Resolved</span>'}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Resolve alert
+        async function resolveAlert(alertId) {
+            try {
+                const response = await fetch(`/api/dashboard/alerts/${alertId}/resolve/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                });
+                
+                if (response.ok) {
+                    viewAlerts(); // Refresh alerts list
+                }
+            } catch (error) {
+                console.error('Failed to resolve alert:', error);
+            }
+        }
+        
+        // Close alerts modal
+        function closeAlertsModal() {
+            document.getElementById('alertsModal').classList.add('hidden');
+        }
+        
+        // CSRF token function
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initializeDashboard);
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target === document.getElementById('alertsModal')) {
+                closeAlertsModal();
+            }
+        });
+    </script>
+</body>
+</html>
