@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Mana-Survey 🇮🇳
 
 **Your Voice, Our Nation's Future**
@@ -319,3 +320,5 @@ This project is developed for government use in India. All rights reserved.
 ---
 
 **Mana-Survey 🇮🇳** - Empowering citizen voices for better governance.
+
+*This project is part of Statathon 2025 - A Data Science and Analytics Competition*
